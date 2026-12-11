@@ -1,0 +1,86 @@
+name: SupplierLens production browser smoke test
+on:
+  push:
+    paths:
+      - .github/workflows/live-smoke.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser testing dependencies
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install chromium --with-deps
+      - name: Verify the actual public SupplierLens site
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import json, time
+          base = 'https://supplierlens-demo.onrender.com'
+          ok=[]
+          def check(cond, name):
+              assert cond, name
+              ok.append(name)
+              print('PASS:',name,flush=True)
+          with sync_playwright() as p:
+              browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
+              page=browser.new_page(viewport={'width':1366,'height':900},accept_downloads=True)
+              page.set_default_timeout(12000)
+              errors=[]
+              failed=[]
+              page.on('pageerror',lambda e: errors.append(str(e)))
+              page.on('requestfailed',lambda r: failed.append(r.url+' '+str(r.failure)))
+              response=page.goto(base,wait_until='networkidle',timeout=45000)
+              check(bool(response and response.status==200 and page.title().startswith('SupplierLens')),'Public HTTPS home / title')
+              for path in ['style.css','app.js','core.js','pilot-intake.html','samples/previous.csv','samples/current.csv','samples/example-exception-report.csv']:
+                  asset=page.request.get(base+'/'+path,timeout=30000)
+                  check(asset.status==200 and len(asset.body())>100,'Public asset '+path)
+              check(page.locator('#demo').is_visible() and page.locator('#oldFile').is_attached(),'Desktop landing page')
+              page.locator('#demo').click()
+              check(page.locator('#mapping').is_visible() and page.locator('#oldCurrency').input_value()=='EUR','Load EU sample / maps')
+              page.locator('#run').click()
+              check(page.locator('#results').is_visible() and '00120' in page.locator('#rows').inner_text(),'EU comparison / results')
+              check('duplicate SKU' in page.locator('#warnings').inner_text(),'Duplicate SKU warning')
+              with page.expect_download() as di: page.locator('#download').click()
+              download=di.value
+              check(download.suggested_filename=='supplierlens-exceptions.csv','CSV report downloaded')
+              page.locator('#oldCurrency').select_option('GBP')
+              page.locator('#run').click()
+              check('Currencies differ' in page.locator('#message').inner_text(),'Currency mismatch blocked')
+              previous=page.request.get(base+'/samples/previous.csv').body()
+              current=page.request.get(base+'/samples/current.csv').body()
+              page.locator('#oldFile').set_input_files({'name':'previous.csv','mimeType':'text/csv','buffer':previous})
+              page.locator('#newFile').set_input_files({'name':'current.csv','mimeType':'text/csv','buffer':current})
+              page.locator('#oldCurrency').select_option('EUR')
+              page.locator('#newCurrency').select_option('EUR')
+              page.locator('#oldBasis').select_option('pack')
+              page.locator('#newBasis').select_option('pack')
+              page.locator('#run').click()
+              check(page.locator('#results').is_visible(),'Real file upload comparison')
+              page.set_viewport_size({'width':390,'height':844})
+              page.goto(base,wait_until='networkidle',timeout=45000)
+              page.locator('#demo').click()
+              page.locator('#run').click()
+              overflow=page.evaluate('document.documentElement.scrollWidth-window.innerWidth')
+              check(page.locator('#results').is_visible() and overflow<=2,'Mobile layout and comparison')
+              page.goto(base+'/pilot-intake.html',wait_until='networkidle',timeout=45000)
+              page.locator('[name=business]').fill('Fictional Example Store')
+              page.locator('[name=email]').fill('example@example.com')
+              page.locator('[name=problem]').fill('Supplier pack sizes and headers change.')
+              page.locator('#intake button[type=submit]').click()
+              check('This is a draft; no request has been sent' in page.locator('#output').inner_text(),'Inquiry form creates unsent draft')
+              check(page.locator('#send').is_enabled() and page.locator('#save').is_enabled(),'Inquiry controls enabled')
+              check('mailto:imnewyt4@gmail.com' in page.content(),'Configured email destination')
+              with page.expect_download() as di: page.locator('#save').click()
+              check(di.value.suggested_filename=='supplierlens-pilot-request.txt','Inquiry draft downloaded')
+              check(not errors and not failed,'No JS / network request errors '+str((errors+failed)[:5]))
+              browser.close()
+          print('COMPLETE',len(ok),'public production checks; all passed',flush=True)
+          PY

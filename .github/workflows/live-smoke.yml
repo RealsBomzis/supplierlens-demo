@@ -42,7 +42,7 @@ jobs:
               for path in ['style.css','app.js','core.js','pilot-intake.html','samples/previous.csv','samples/current.csv','samples/example-exception-report.csv']:
                   asset=page.request.get(base+'/'+path,timeout=30000)
                   check(asset.status==200 and len(asset.body())>100,'Public asset '+path)
-              check(page.locator('#demo').is_visible() and page.locator('#oldFile').is_attached(),'Desktop landing page')
+              check(page.locator('#demo').is_visible() and page.locator('#oldFile').count()==1,'Desktop landing page')
               page.locator('#demo').click()
               check(page.locator('#mapping').is_visible() and page.locator('#oldCurrency').input_value()=='EUR','Load EU sample / maps')
               page.locator('#run').click()

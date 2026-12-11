@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare supplier price lists and review price, pack and catalog changes locally in your browser. No files are uploaded.">
+  <title>SupplierLens | Catch supplier price-list mistakes before import</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="noticebar">EARLY VALIDATION RELEASE <span class="sep">•</span> Files stay in your browser <span class="sep">•</span> Discovery inquiries welcome</div>
+  <main>
+    <header class="topnav">
+      <a class="logo" href="#home" aria-label="SupplierLens home"><span class="brandicon">▥</span> Supplier<span class="brandaccent">Lens</span><span class="smallmark">V2 BETA</span></a>
+      <nav aria-label="Page navigation"><a href="#compare">Compare files</a><a href="#sample">Sample report</a><a href="#pilot">Pilot service</a></nav>
+    </header>
+    <section class="hero" id="home">
+      <div class="herocopy">
+        <p class="eyebrow"><span class="dot"></span> BUILT FOR PURCHASING &amp; CATALOG TEAMS</p>
+        <h1>Supplier prices changed.<br><em>Know exactly where.</em></h1>
+        <p class="sub">Two versions of a supplier price list. One clear exception report. Spot cost increases, missing products, duplicate codes and pack-size changes <strong>before</strong> updating your catalogue.</p>
+        <div class="actions"><button class="primary" id="demo" type="button">Explore with sample data <span aria-hidden="true">↗</span></button><a class="textlink" href="#compare">Use my CSV files <span aria-hidden="true">→</span></a></div>
+        <div class="trust"><span>✓ No login</span><span>✓ No server uploads</span><span>✓ CSV / TSV / semicolon</span></div>
+      </div>
+      <div class="hero-preview" aria-label="Example comparison summary">
+        <div class="preview-head"><div><span class="tiny-upper">EXAMPLE REPORT</span><strong>Supplier update · May → June</strong></div><span class="preview-tag">REVIEW BEFORE IMPORT</span></div>
+        <div class="preview-kpis"><div><small>PRICE ALERTS</small><strong>2</strong></div><div><small>NEW ITEMS</small><strong>1</strong></div><div><small>PACK CHANGES</small><strong>1</strong></div></div>
+        <div class="preview-row"><span class="preview-sku">00120</span><span>Steel brackets</span><span class="up">+20.0%</span></div>
+        <div class="preview-row"><span class="preview-sku">00121</span><span>Threaded bolt</span><span class="attention">PACK REVIEW</span></div>
+        <div class="preview-row"><span class="preview-sku">00123</span><span>Oil seal</span><span class="up">+12.5%</span></div>
+        <div class="preview-foot">Illustrative data only — not customer results</div>
+      </div>
+    </section>
+    <section id="compare" class="workspace">
+      <div class="sectionhead"><span class="step">01</span><div><p class="eyebrow">FREE, PRIVATE TOOL</p><h2>Upload two supplier files</h2><p>Start with an old catalogue and its replacement. Check the mapped columns before running.</p></div></div>
+      <div class="uploads">
+        <div class="upload"><div class="upload-label">PREVIOUS VERSION <span>OLD</span></div><label for="oldFile" class="filelabel">Choose previous CSV <span>＋</span></label><input id="oldFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"><div id="oldName" class="fileinfo">No file selected</div><label class="smallfield">Encoding <select id="oldEncoding"><option value="auto">Automatic</option><option value="utf-8">UTF-8</option><option value="windows-1252">Windows-1252</option><option value="utf-16le">UTF-16 LE</option><option value="utf-16be">UTF-16 BE</option></select></label></div>
+        <div class="upload"><div class="upload-label">REPLACEMENT VERSION <span>NEW</span></div><label for="newFile" class="filelabel">Choose latest CSV <span>＋</span></label><input id="newFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"><div id="newName" class="fileinfo">No file selected</div><label class="smallfield">Encoding <select id="newEncoding"><option value="auto">Automatic</option><option value="utf-8">UTF-8</option><option value="windows-1252">Windows-1252</option><option value="utf-16le">UTF-16 LE</option><option value="utf-16be">UTF-16 BE</option></select></label></div>
+      </div>
+      <p class="helper">Files stay on your device. Supported: CSV/TSV files with a single header row (comma, semicolon or tab). Up to 10 MB per file / 100,000 rows. XLSX and PDF are not supported. Never import unchecked results into an ERP.</p>
+      <div id="message" role="alert" aria-live="polite" hidden></div>
+      <section id="mapping" class="innerpanel" hidden>
+        <div class="sectionhead compact"><span class="step">02</span><div><h2>Confirm columns and price basis</h2><p>Required: product code and price. Optional: name, pack size, unit label. Map pack size on both sides to calculate per-unit price.</p></div></div>
+        <div class="mapgrid">
+          <fieldset><legend>Previous catalogue</legend>
+            <label>Product code / SKU <select id="oldSku"></select></label>
+            <label>Price <select id="oldPrice"></select></label>
+            <label>Product name <select id="oldProduct"></select></label>
+            <label>Pack quantity <select id="oldPack"></select></label>
+            <label>Unit (e.g. pcs, kg) <select id="oldUnit"></select></label>
+            <label>Currency <select id="oldCurrency"><option value="unknown">Not confirmed</option><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option></select></label>
+            <label>Price basis <select id="oldBasis"><option value="unknown">Not confirmed</option><option value="each">Per item / unit</option><option value="pack">Per pack</option><option value="kg">Per kilogram</option><option value="l">Per liter</option></select></label>
+          </fieldset>
+          <fieldset><legend>Replacement catalogue</legend>
+            <label>Product code / SKU <select id="newSku"></select></label>
+            <label>Price <select id="newPrice"></select></label>
+            <label>Product name <select id="newProduct"></select></label>
+            <label>Pack quantity <select id="newPack"></select></label>
+            <label>Unit (e.g. pcs, kg) <select id="newUnit"></select></label>
+            <label>Currency <select id="newCurrency"><option value="unknown">Not confirmed</option><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option></select></label>
+            <label>Price basis <select id="newBasis"><option value="unknown">Not confirmed</option><option value="each">Per item / unit</option><option value="pack">Per pack</option><option value="kg">Per kilogram</option><option value="l">Per liter</option></select></label>
+          </fieldset>
+        </div>
+        <div class="settings"><label>Number format <select id="numberFormat"><option value="auto">Auto (ambiguous values flagged)</option><option value="EU">European (1.234,56)</option><option value="US">US (1,234.56)</option></select></label><label>Large-change threshold <span><input id="threshold" type="number" min="0" max="100000" step="0.5" value="10"> %</span></label></div>
+        <p class="helper">A price per pack is divided by pack quantity only when both pack columns are mapped. If different currencies or price bases are selected, the comparison stops instead of making invalid calculations.</p>
+        <button id="run" class="primary compare-button" type="button">Run comparison <span aria-hidden="true">→</span></button>
+      </section>
+      <section id="results" class="innerpanel results" hidden>
+        <div class="reshead"><div><p class="eyebrow">COMPARISON COMPLETE · HUMAN REVIEW REQUIRED</p><h2>Changes and exceptions</h2></div><button id="download" class="secondary" type="button">Export full exception CSV ↓</button></div>
+        <div class="stats" id="stats"></div>
+        <div class="resultcontrols"><label>Show records <select id="filter"><option value="Action needed">Action needed</option><option value="All">All rows</option><option value="Review">Review only</option><option value="Pack changed">Pack changes</option><option value="Large change">Large changes</option><option value="Changed">Other price changes</option><option value="Added">Added</option><option value="Removed">Removed</option><option value="Unchanged">Unchanged</option></select></label><span id="rowcount" class="helper"></span></div>
+        <div class="tablewrap"><table><thead><tr><th>SKU</th><th>Product</th><th>Status</th><th>Old price</th><th>New price</th><th>Change / unit</th><th>Attention</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="warnings" id="warnings"></div>
+        <p class="helper">Export contains all action-needed rows, including review flags, even when only the first 250 are displayed. Excel users: import SKU columns as Text to preserve leading zeroes. This report never automatically changes supplier or store records.</p>
+      </section>
+    </section>
+    <section id="sample" class="sample-section"><div class="sectionhead"><span class="step">03</span><div><p class="eyebrow">SAMPLE OUTPUT</p><h2>See the actual handoff</h2><p>We include reproducible before-and-after input files and a complete generated exception report. All sample products and prices are fictional.</p></div></div><div class="samplecards"><div class="samplecard"><div class="sample-icon">⇣</div><strong>Previous supplier list</strong><p>Semicolon CSV with European decimal prices and pack sizes.</p><a href="samples/previous.csv" download>Download input file ↓</a></div><div class="samplecard"><div class="sample-icon">⇣</div><strong>New supplier list</strong><p>Renamed columns and altered costs, packs, and product availability.</p><a href="samples/current.csv" download>Download input file ↓</a></div><div class="samplecard"><div class="sample-icon">≡</div><strong>Exception report</strong><p>SKU-by-SKU increases, missing items, and items requiring review.</p><a href="samples/example-exception-report.csv" download>Download example report ↓</a></div></div></section>
+    <section id="pilot" class="pilot-section"><div><p class="eyebrow">PILOT OFFER · VALIDATION STAGE</p><h2>Need a human-reviewed supplier update?</h2><p>We are assessing a done-for-you audit for smaller import, retail and purchasing teams that receive inconsistent supplier CSV files. The goal is to provide a reviewed list of exceptions, not an automatic ERP import.</p><div class="pilotpoints"><span>• Two supplier catalog snapshots</span><span>• Price, duplicate and pack checks</span><span>• Review-ready CSV and findings</span><span>• Sensitive records stay out of public demos</span></div><p class="fineprint">The paid pilot is proposed and is not yet available to purchase. Do not send supplier files or private data by email. Commercial terms and secure file handling must be agreed before any work begins.</p></div><div class="pricecard"><span class="tiny-upper">PROPOSED ONE-TIME PRICE</span><div class="price">€49 <small>/ audit</small></div><p>Up to 5,000 rows per file · two CSV snapshots · one review report. Complex pack conversions or custom exports quoted separately.</p><a class="primary aslink" href="pilot-intake.html">Prepare an email inquiry <span aria-hidden="true">→</span></a><small>Opens an email draft for you to review and send. No automatic submission or payment.</small></div></section>
+    <section class="faq"><h2>Before you use this</h2><details><summary>Are my files uploaded anywhere?</summary><p>No. The comparison runs in JavaScript in the browser. The static application does not send files to a server or run analytics. Files are discarded when the tab closes. Avoid sharing confidential data as part of a paid service until written terms are agreed.</p></details><details><summary>Does this understand XLSX, PDFs or automatic supplier feeds?</summary><p>Not yet. Export the relevant worksheet to CSV/TSV first. PDF, scanned documents and multi-sheet Excel workbooks require a separate workflow.</p></details><details><summary>Can I trust an added/removed product flag?</summary><p>Only after verifying SKU mapping and source integrity. Duplicate identifiers and invalid prices are marked for review. A supplier's missing line is not automatically a discontinued product.</p></details><details><summary>Can it compare a 12-pack with a 10-pack?</summary><p>Yes, when both inputs have valid whole-number pack columns and comparable unit pricing. It calculates price per unit and marks a pack-size change for manual review. It does not infer weights, volumes, cartons, VAT or discounts from free-text descriptions.</p></details></section>
+    <footer><span>▥ SupplierLens <span class="light">/ v2 validation build</span></span><span>SupplierLens pilot project · No customer accounts · No checkout · © 2026</span></footer>
+  </main>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

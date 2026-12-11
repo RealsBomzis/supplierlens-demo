@@ -1,0 +1,9 @@
+sku,name,status,oldPrice,newPrice,delta,pct,oldPack,newPack,oldUnit,newUnit,note,oldLine,newLine
+"00127","Gasket","Review","","1.3","","","1","1","pcs","pcs","Ambiguous price (e.g. 1,234). Choose EU or US number format.","8","8"
+"00128","Hose","Review","9","9.5","","","1","1","pcs","pcs","Duplicate SKU: at least one source contains repeated identifiers","9","9"
+"00121","Threaded bolt","Pack changed","6","5.4","0.040000000000000036","8.000000000000007","12","10","pcs","pcs","Pack quantity changed; price difference shown per unit and requires review","3","3"
+"00120","Steel brackets","Large change","12.5","15","0.25","20","10","10","pcs","pcs","","2","2"
+"00123","Oil seal","Large change","0.8","0.9","0.09999999999999998","12.499999999999996","1","1","pcs","pcs","","5","5"
+"00126","Washer","Removed","2","","","","1","","pcs","","","7",""
+"00125","Work gloves","Added","","6.3","","","","1","","pcs","","","7"
+"00124","Rubber boot","Changed","1.5","1.4","-0.10000000000000009","-6.666666666666672","1","1","pcs","pcs","","6","6"
